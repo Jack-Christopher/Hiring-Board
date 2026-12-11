@@ -1,0 +1,40 @@
+@model JobFormViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Nueva búsqueda" : "Editar búsqueda";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Edit" method="post" class="form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id"/>
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="field"/>
+    <span asp-validation-for="Title" class="text-danger"></span>
+    <label asp-for="Area" class="form-label"></label>
+    <input asp-for="Area" class="field"/>
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="field" rows="5"></textarea>
+    <label asp-for="SalaryMin" class="form-label"></label>
+    <input asp-for="SalaryMin" class="field"/>
+    <label asp-for="SalaryMax" class="form-label"></label>
+    <input asp-for="SalaryMax" class="field"/>
+    <span asp-validation-for="SalaryMax" class="text-danger"></span>
+    <label asp-for="Openings" class="form-label"></label>
+    <input asp-for="Openings" class="field"/>
+    <label asp-for="ClosesOn" class="form-label"></label>
+    <input asp-for="ClosesOn" class="field" type="date"/>
+    <fieldset>
+        <legend>Habilidades</legend>
+        @foreach (var skill in Model.AvailableSkills)
+        {
+            <label>
+                <input type="checkbox" name="SkillIds" value="@skill.Id" @(skill.Selected ? "checked" : null)/>
+                @skill.Name
+            </label>
+        }
+    </fieldset>
+    <button type="submit">Guardar</button>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

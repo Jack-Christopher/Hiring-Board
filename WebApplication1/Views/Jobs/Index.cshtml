@@ -1,0 +1,43 @@
+@*
+    El servidor pinta las tarjetas para el primer vistazo y para quien no tiene JavaScript.
+    Con JavaScript, jobs.js muestra primero lo que esta pestaña guardó y después lo reemplaza
+    con la API. sessionStorage no es la verdad: es la última respuesta de esta pestaña.
+    Se borra al cerrarla. No la comparten otras pestañas ni otros navegadores.
+*@
+@model Page<JobCard>
+@{
+    ViewData["Title"] = "Empleos";
+    var query = ViewData["Query"] as string ?? "";
+}
+
+<p class="eyebrow">Tablero</p>
+<h1>Empleos abiertos</h1>
+<p class="lede">Puestos publicados que todavía aceptan postulaciones.</p>
+<form id="board-search" class="search" method="get">
+    <input class="field" type="search" name="q" value="@query" placeholder="Puesto o área" aria-label="Buscar"/>
+    <button type="submit">Buscar</button>
+</form>
+<p id="cache-note" class="meta" hidden></p>
+<div id="results">
+    @if (Model.Items.Count == 0)
+    {
+        <p>No hay búsquedas publicadas para esa búsqueda.</p>
+    }
+    else
+    {
+        <div class="job-grid">
+            @foreach (var job in Model.Items)
+            {
+                <article class="card">
+                    <p class="chip">@job.Area</p>
+                    <h2><a asp-action="Details" asp-route-id="@job.Id">@job.Title</a></h2>
+                    <p class="meta">@job.Openings puesto(s)</p>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/jobs.js" asp-append-version="true"></script>
+}

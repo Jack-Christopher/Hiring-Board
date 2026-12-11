@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="hero card">
+    <p class="eyebrow">Plataforma de contratación</p>
+    <h1>El equipo, las búsquedas y el embudo en un solo lugar.</h1>
+    <p class="lede">El tablero público lista los puestos abiertos. El resto pide una cuenta.</p>
+</section>
+<ul class="cards">
+    <li class="card action-card">
+        <p class="eyebrow">Público</p>
+        <h2><a asp-controller="Jobs" asp-action="Index">Empleos</a></h2>
+        <p class="meta">Cualquiera puede leerlos.</p>
+    </li>
+    <li class="card action-card">
+        <p class="eyebrow">Candidato</p>
+        <h2><a asp-controller="Account" asp-action="Register">Crear cuenta</a></h2>
+        <p class="meta">Postulate y seguí el estado.</p>
+    </li>
+    @if (User.IsInRole(AppRoles.Recruiter) || User.IsInRole(AppRoles.Admin))
+    {
+        <li class="card action-card">
+            <p class="eyebrow">Equipo</p>
+            <h2><a asp-controller="Dashboard" asp-action="Index">Embudo</a></h2>
+            <p class="meta">Cuántas personas hay en cada estado.</p>
+        </li>
+        <li class="card action-card">
+            <p class="eyebrow">Equipo</p>
+            <h2><a asp-controller="Recruiter" asp-action="Jobs">Búsquedas</a></h2>
+            <p class="meta">Publicar, cerrar y abrir el tablero.</p>
+        </li>
+    }
+</ul>
+<p class="meta">Las cuentas de ejemplo, si estás en Development, están en la configuración de desarrollo. No las uses fuera de esta máquina.</p>

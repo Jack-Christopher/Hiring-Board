@@ -1,0 +1,48 @@
+@model DashboardView
+@{
+    ViewData["Title"] = "Embudo";
+}
+
+<p class="eyebrow">Equipo</p>
+<h1>Embudo</h1>
+<p class="lede">Cuántas postulaciones hay en cada estado de la búsqueda elegida.</p>
+<form method="get" class="search">
+    <label>Búsqueda
+        <select class="field" name="jobId" onchange="this.form.submit()">
+            <option value="">Elegí una</option>
+            @foreach (var job in Model.Jobs)
+            {
+                <option value="@job.Id" selected="@(Model.JobId == job.Id)">@job.Title</option>
+            }
+        </select>
+    </label>
+</form>
+
+@if (Model.JobId is not null)
+{
+    <div class="funnel stat-row">
+        @foreach (var slice in Model.Funnel)
+        {
+            <div>
+                <strong>@slice.Count</strong>
+                @StatusText.For(slice.Status)
+            </div>
+        }
+        @if (Model.Funnel.Count == 0)
+        {
+            <p>Esta búsqueda todavía no tiene postulaciones.</p>
+        }
+    </div>
+}
+
+<h2>Quietas hace @Model.StaleDays días</h2>
+@if (Model.Stalled.Items.Count == 0)
+{
+    <p>No hay búsquedas publicadas con postulaciones quietas.</p>
+}
+<ul>
+    @foreach (var job in Model.Stalled.Items)
+    {
+        <li><a asp-controller="Pipeline" asp-action="Board" asp-route-id="@job.Id">@job.Title</a> · @job.StalledCount</li>
+    }
+</ul>

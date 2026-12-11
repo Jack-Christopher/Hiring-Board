@@ -1,0 +1,81 @@
+﻿@*
+    Cascarón. Quien no entró ve la barra pública: el tablero no lleva el nombre de nadie,
+    y por eso el output cache puede guardarlo. Quien entró ve el lateral oscuro, que sí lleva el nombre,
+    y esa respuesta no se cachea.
+*@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - Contrataciones</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-reboot.css"/>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-grid.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body class="@(User.Identity?.IsAuthenticated == true ? "app-shell" : "public-shell")">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index"><span class="mark">C</span> Contrataciones</a>
+        <nav>
+            <p class="nav-label">Espacio</p>
+            <a asp-controller="Jobs" asp-action="Index">Empleos</a>
+            @if (User.IsInRole(AppRoles.Candidate))
+            {
+                <a asp-controller="Applications" asp-action="Mine">Mis postulaciones</a>
+                <a asp-controller="Profile" asp-action="Index">Perfil</a>
+            }
+            @if (User.IsInRole(AppRoles.Recruiter) || User.IsInRole(AppRoles.Admin))
+            {
+                <p class="nav-label">Equipo</p>
+                <a asp-controller="Dashboard" asp-action="Index">Embudo</a>
+                <a asp-controller="Recruiter" asp-action="Jobs">Búsquedas</a>
+            }
+        </nav>
+        <div class="sidebar-user">
+            <span class="avatar">@(User.Identity?.Name is { Length: > 0 } name ? char.ToUpperInvariant(name[0]) : '?')</span>
+            <div class="who">
+                <span>@User.Identity!.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="button button-quiet">Salir</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <strong>@(ViewData["Title"] ?? "Contrataciones")</strong>
+        </header>
+        <main class="canvas">
+            @if (TempData["Flash"] is string flash)
+            {
+                <p class="flash" role="status">@flash</p>
+            }
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    <header class="public-bar">
+        <a class="brand" asp-controller="Home" asp-action="Index"><span class="mark">C</span> Contrataciones</a>
+        <nav>
+            <a asp-controller="Jobs" asp-action="Index">Empleos</a>
+            <a asp-controller="Account" asp-action="Login">Entrar</a>
+            <a class="button" asp-controller="Account" asp-action="Register">Crear cuenta</a>
+        </nav>
+    </header>
+    <main class="canvas">
+        @if (TempData["Flash"] is string flash)
+        {
+            <p class="flash" role="status">@flash</p>
+        }
+        @RenderBody()
+    </main>
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

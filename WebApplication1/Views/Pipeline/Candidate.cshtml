@@ -1,0 +1,39 @@
+@model CandidateDetail
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<h1>@Model.DisplayName</h1>
+<p>
+    @foreach (var skill in Model.Skills)
+    {
+        <span class="badge">@skill</span>
+    }
+</p>
+@if (Model.HasCv)
+{
+    <p><a asp-controller="Profile" asp-action="Download" asp-route-id="@Model.ProfileId">Descargar CV</a></p>
+}
+
+@foreach (var application in Model.Applications)
+{
+    <section class="card">
+        <h2>@application.JobTitle</h2>
+        <p class="badge">@StatusText.For(application.Status)</p>
+        <h3>Historia</h3>
+        <ul>
+            @foreach (var row in application.History)
+            {
+                <li>@(row.From is null ? "Alta" : StatusText.For(row.From.Value)) → @StatusText.For(row.To) · @row.At.ToLocalTime().ToString("g")</li>
+            }
+        </ul>
+        @if (application.Status == ApplicationStatus.Entrevista)
+        {
+            <form asp-action="Interview" method="post">
+                <input type="hidden" name="id" value="@application.ApplicationId"/>
+                <label>Entrevista <input class="field" type="datetime-local" name="ScheduledAt" required/></label>
+                <button type="submit">Agendar</button>
+            </form>
+        }
+    </section>
+}

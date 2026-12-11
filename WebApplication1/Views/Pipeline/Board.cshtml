@@ -1,0 +1,75 @@
+@*
+    El POST mueve la tarjeta. El script solo escucha: si el socket pudiera cambiar el estado,
+    habría una escritura sin el token antifalsificación. Si el script no carga, el formulario sigue.
+*@
+@model PipelineBoard
+@{
+    ViewData["Title"] = Model.Title;
+    var columns = new[]
+    {
+        ApplicationStatus.Postulada, ApplicationStatus.Screening, ApplicationStatus.Entrevista,
+        ApplicationStatus.Oferta, ApplicationStatus.Contratada, ApplicationStatus.Rechazada
+    };
+}
+
+<p class="eyebrow">Tablero</p>
+<h1>@Model.Title</h1>
+@if (Model.Withdrawn)
+{
+    <p class="flash">Esta búsqueda está retirada. El tablero público ya no la muestra.</p>
+}
+
+<div class="board" data-job="@Model.JobId">
+    @foreach (var status in columns)
+    {
+        <section class="column" data-status="@status">
+            <h2>@StatusText.For(status)</h2>
+            <div class="column-cards">
+                @foreach (var card in Model.Cards.Where(item => item.Status == status))
+                {
+                    var targets = ApplicationState.For(card.Status).AllowedTargets;
+                    <article class="card" data-application="@card.ApplicationId">
+                        <a asp-action="Candidate" asp-route-id="@card.ProfileId">@card.Name</a>
+                        @foreach (var target in targets)
+                        {
+                            <form asp-action="Move" method="post">
+                                <input type="hidden" name="id" value="@card.ApplicationId"/>
+                                <input type="hidden" name="status" value="@target"/>
+                                <button type="submit">@StatusText.For(target)</button>
+                            </form>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+<h2>Orden sugerido</h2>
+<p class="rankers">
+    @foreach (var name in Model.Rankers)
+    {
+        <a asp-action="Board" asp-route-id="@Model.JobId" asp-route-rank="@name">@name</a>
+    }
+</p>
+<ol>
+    @foreach (var candidate in Model.Ranked)
+    {
+        <li>
+            <a asp-action="Candidate" asp-route-id="@candidate.ProfileId">@candidate.DisplayName</a>
+            @if (Model.Ranker == "interviews")
+            {
+                <span class="meta">@(candidate.LatestInterview?.ToLocalTime().ToString("g") ?? "sin entrevista")</span>
+            }
+            else
+            {
+                <span class="meta">@candidate.Score habilidades en común</span>
+            }
+        </li>
+    }
+</ol>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/pipeline.js" asp-append-version="true"></script>
+}

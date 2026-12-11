@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Sin permiso";
+}
+@*
+    Destino de AccessDeniedPath. Llegas aquí autenticado, pero sin el rol que la acción pedía.
+    No es el 401: el 401 es no haber entrado.
+*@
+
+<h1>Sin permiso</h1>
+<p>Entraste, pero esta página es solo para el rol Admin.</p>
+<a asp-controller="Jobs" asp-action="Index">Volver al tablero</a>

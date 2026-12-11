@@ -1,0 +1,32 @@
+@model ProfileFormViewModel
+@{
+    ViewData["Title"] = "Perfil";
+}
+
+<h1>Perfil</h1>
+<form asp-action="Index" method="post" class="form-card">
+    <label asp-for="DisplayName" class="form-label"></label>
+    <input asp-for="DisplayName" class="field"/>
+    <fieldset>
+        <legend>Habilidades</legend>
+        @foreach (var skill in Model.AvailableSkills)
+        {
+            <label>
+                <input type="checkbox" name="SkillIds" value="@skill.Id" @(skill.Selected ? "checked" : null)/>
+                @skill.Name
+            </label>
+        }
+    </fieldset>
+    <button type="submit">Guardar</button>
+</form>
+
+<h2>CV</h2>
+@if (Model.HasCv)
+{
+    <p><a asp-action="Download">Descargar el archivo guardado</a></p>
+}
+<form asp-action="Upload" method="post" enctype="multipart/form-data">
+    <input type="file" name="cv" accept=".pdf,.docx"/>
+    <button type="submit">Subir</button>
+</form>
+<p class="meta">PDF o DOCX, hasta 2 MB. No queda en una URL pública.</p>

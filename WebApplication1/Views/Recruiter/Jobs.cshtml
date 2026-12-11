@@ -1,0 +1,56 @@
+@model IReadOnlyList<RecruiterJobRow>
+@{
+    ViewData["Title"] = "Búsquedas";
+}
+
+<p class="eyebrow">Equipo</p>
+<h1>Búsquedas</h1>
+<p><a class="button" asp-action="Edit">Nueva</a></p>
+@if (Model.Count == 0)
+{
+    <p>No hay búsquedas. Creá la primera.</p>
+}
+<table>
+    <thead>
+    <tr><th>Puesto</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var job in Model)
+    {
+        <tr>
+            <td>
+                <a asp-controller="Pipeline" asp-action="Board" asp-route-id="@job.Id">@job.Title</a>
+                @if (job.Withdrawn)
+                {
+                    <span class="badge">Retirada</span>
+                }
+            </td>
+            <td>@StatusText.For(job.Status) · @job.Applications</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@job.Id">Editar</a>
+                @if (job.Status == JobPostingStatus.Borrador)
+                {
+                    <form asp-action="Publish" method="post" class="inline">
+                        <input type="hidden" name="id" value="@job.Id"/>
+                        <button type="submit">Publicar</button>
+                    </form>
+                }
+                @if (job.Status == JobPostingStatus.Publicada)
+                {
+                    <form asp-action="Close" method="post" class="inline">
+                        <input type="hidden" name="id" value="@job.Id"/>
+                        <button type="submit">Cerrar</button>
+                    </form>
+                }
+                @if (!job.Withdrawn)
+                {
+                    <form asp-action="Withdraw" method="post" class="inline">
+                        <input type="hidden" name="id" value="@job.Id"/>
+                        <button type="submit">Retirar</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

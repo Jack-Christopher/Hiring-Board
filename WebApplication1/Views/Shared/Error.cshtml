@@ -1,0 +1,25 @@
+﻿@model ErrorViewModel
+@*
+    Destino de UseExceptionHandler fuera de Development.
+    No muestra la excepción: el detalle solo existe en la página de desarrollo,
+    que Program.cs activa cuando el entorno es Development.
+*@
+@{
+    ViewData["Title"] = "Error";
+}
+
+<h1 class="text-danger">Error</h1>
+<h2 class="text-danger">No se pudo completar la petición.</h2>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>Id de la petición:</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<p>
+    Fuera de Development esta página no enseña la excepción.
+    El detalle queda en el log, buscable por el id de arriba.
+    Development no debe activarse en un servidor publicado: mostraría datos internos.
+</p>
