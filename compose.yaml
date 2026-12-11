@@ -1,0 +1,118 @@
+﻿# Dos procesos de la aplicación y lo que necesitan al lado: SQL Server, Redis y RabbitMQ.
+# Las contraseñas no están en este archivo. Compose las lee de .env (copiado de .env.example).
+# Los puertos quedan en 127.0.0.1. No publiques este Compose: el usuario de SQL es sa,
+# y Redis y RabbitMQ usan claves de ejemplo. RabbitMQ no usa guest/guest.
+services:
+  webapplication1:
+    image: webapplication1-dev
+    build:
+      context: .
+      dockerfile: WebApplication1/Dockerfile
+      target: dev
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      ConnectionStrings__SqlServerConnection: "Server=sqlserver,1433;Database=testdb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD},abortConnect=false,connectTimeout=400,syncTimeout=400"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: hiring
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    volumes:
+      - ./:/src
+      - web-bin:/src/WebApplication1/bin
+      - web-obj:/src/WebApplication1/obj
+      - dataprotection:/root/.aspnet/DataProtection-Keys
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    image: webapplication1-dev
+    build:
+      context: .
+      dockerfile: WebApplication1/Dockerfile
+      target: dev
+    entrypoint: ["dotnet", "watch", "run", "--non-interactive", "--project", "/src/WebApplication1.Worker/WebApplication1.Worker.csproj", "--no-launch-profile"]
+    working_dir: /src
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      ConnectionStrings__SqlServerConnection: "Server=sqlserver,1433;Database=testdb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: hiring
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    volumes:
+      - ./:/src
+      # bin y obj propios. Compartirlos con el sitio hace que los dos watch se pisen.
+      - worker-web-bin:/src/WebApplication1/bin
+      - worker-web-obj:/src/WebApplication1/obj
+      - worker-bin:/src/WebApplication1.Worker/bin
+      - worker-obj:/src/WebApplication1.Worker/obj
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: sql_server
+    ports:
+      - "127.0.0.1:1433:1433"
+    env_file:
+      - .env
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: hiring
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  web-bin:
+  web-obj:
+  worker-bin:
+  worker-obj:
+  worker-web-bin:
+  worker-web-obj:
+  dataprotection:

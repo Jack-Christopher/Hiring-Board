@@ -1,0 +1,28 @@
+# Compilación
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Rider / Visual Studio / VS Code
+.idea/
+.vs/
+*.user
+*.rsuser
+*.suo
+
+# Secretos locales. .env.example sí se versiona: documenta el nombre de la variable.
+.env
+*.pfx
+appsettings.*.local.json
+
+# EF y herramientas
+*.db
+*.sqlite
+
+# CV subidos. No van a wwwroot y no se versionan.
+WebApplication1/App_Data/
+
+# Sistema
+.DS_Store
+Thumbs.db
